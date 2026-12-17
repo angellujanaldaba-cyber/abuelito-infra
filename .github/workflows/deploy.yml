@@ -1,51 +1,13 @@
-name: Deploy Infra
-
-on:
-  push:
-    branches:
-      - main
-
+name: CDK histórico (solo validación)
+on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
-
-    permissions:
-      id-token: write
-      contents: read
-
+  validate:
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          node-version: 20
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
-        run: |
-          python -m venv .venv
-          source .venv/bin/activate
-          pip install -r requirements.txt
-          npm install -g aws-cdk
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::455982475279:role/github-actions-abuelito-infra
-          aws-region: us-east-1
-
-      - name: CDK Synth
-        run: |
-          source .venv/bin/activate
-          cdk synth
-
-      - name: CDK Deploy
-        run: |
-          source .venv/bin/activate
-          cdk deploy --require-approval never
+          persist-credentials: false
+      - run: python3 -m compileall -q app.py abuelito_infra
+      - run: echo 'Usar ecs.yml en Abuelito_Abuelito para el ciclo manual de dev.'
